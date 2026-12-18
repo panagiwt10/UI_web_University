@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Ο δρόμος μου στην Πληροφορική</title>
+<meta name="claude:search" content="Διαδραστικός κύκλος που δείχνει ποια ειδίκευση του Τμήματος Πληροφορικής με Εφαρμογές στη Βιοϊατρική ακολουθεί ένας φοιτητής, με βάση τα μαθήματα που επιλέγει. Επιλέγεις μαθήματα 5ου έως 8ου εξαμήνου και ο κυκλικός γράφημα περιστρέφεται και αλλάζει χρώμα και ρόλο. Παρόμοιο με radial chart ή ρόδα επιλογής σπουδών.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2330;--mute:#6b7280;--line:#dcd8cf;--track:#e6e2d9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--panel:#1c2029;--ink:#eceff5;--mute:#9aa3b5;--line:#2c3240;--track:#262b37}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope","Segoe UI",system-ui,sans-serif;line-height:1.45}
+header{padding:22px 20px 6px;max-width:1200px;margin:auto}
+h1{font-size:clamp(22px,3.4vw,34px);margin:0 0 4px;letter-spacing:-.02em}
+header p{margin:0;color:var(--mute);max-width:60ch}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.1fr);gap:20px;max-width:1200px;margin:auto;padding:14px 20px 40px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.wheel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);align-self:start}
+@media(max-width:860px){.wheel{position:static}}
+svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab;user-select:none}
+svg:active{cursor:grabbing}
+svg text{font-family:inherit;fill:var(--ink)}
+.detail{padding:4px 12px 12px;min-height:84px}
+.detail b{font-size:15px}
+.detail ul{margin:6px 0 0;padding-left:18px;color:var(--mute);font-size:13px}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+button:focus-visible,label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.sem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sem h2{font-size:15px;margin:0 0 8px}
+.c{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.c:hover,.c.hl{background:var(--track)}
+.c input{accent-color:var(--ink);width:16px;height:16px;margin:0}
+.c span.n{flex:1}
+.dots{display:flex;gap:3px}
+.dots i{width:9px;height:9px;border-radius:50%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute);margin-bottom:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Subtle depth, presentation only */
+:root{--rim:rgba(255,255,255,.72);--shade:rgba(33,28,21,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--rim:rgba(255,255,255,.09);--shade:rgba(0,0,0,.24)}}
+.wheel,.sem{box-shadow:inset 0 1px var(--rim),0 2px 3px var(--shade),0 9px 22px -8px var(--shade)}
+button{box-shadow:inset 0 1px var(--rim),0 2px 0 var(--line),0 3px 5px var(--shade)}
+button:active{box-shadow:inset 0 2px 3px var(--shade)}
+#svg path[role="button"]{filter:drop-shadow(0 2px 0 rgba(26,23,36,.17))}
+#svg circle{stroke:var(--rim);stroke-width:1.2;filter:drop-shadow(0 3px 0 rgba(26,23,36,.15)) drop-shadow(0 5px 5px rgba(26,23,36,.14))}
+.legend button{font:inherit;color:inherit;padding:4px 0;background:none;box-shadow:none;border:0}
+.legend button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#svg{overflow:visible}
+#svg [data-field]{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ο δρόμος μου στην Πληροφορική</h1>
+  <p>Διάλεξε τα μαθήματα που ενδιαφέρουν και δες προς ποια ειδίκευση γέρνεις. Σύρε τον κύκλο ή πάτησε μια ειδίκευση για να την φέρεις μπροστά.</p>
+</header>
+<main>
+  <section class="wheel" aria-label="Κύκλος ειδικεύσεων">
+    <svg id="svg" viewBox="-250 -250 500 500" role="group" aria-label="Ποσοστό κάλυψης κάθε ειδίκευσης"></svg>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </section>
+  <section>
+    <div class="tools"><button id="clear">Καθαρισμός</button><button id="demo">Δείγμα επιλογής</button></div>
+    <div class="legend" id="legend"></div>
+    <div id="list"></div>
+    <p class="note">Οι ρόλοι είναι ενδεικτικοί και δεν προέρχονται από το PDF. Μπορείς να τους αλλάξεις στο αντικείμενο D του κώδικα.</p>
+  </section>
+</main>
+<script>
+const D=[
+ {k:"A",n:"Λογισμικό και Πληροφοριακά Συστήματα",s:"Λογισμικό",r:"Μηχανικός Λογισμικού και Πληροφορικής Υγείας",c:"#2f6fed"},
+ {k:"B",n:"Επιστήμη Δεδομένων και Τεχνητή Νοημοσύνη",s:"Δεδομένα και ΤΝ",r:"Data Scientist / Μηχανικός Μηχανικής Μάθησης",c:"#e0457b"},
+ {k:"C",n:"Έξυπνα Συστήματα και Ρομποτική",s:"Ρομποτική",r:"Μηχανικός Ρομποτικής και Ενσωματωμένων Συστημάτων",c:"#f08a24"},
+ {k:"D",n:"Δικτυοκεντρικά Συστήματα και Επικοινωνίες",s:"Δίκτυα",r:"Μηχανικός Δικτύων και Τηλεπικοινωνιών",c:"#14a38b"},
+ {k:"E",n:"Υπολογιστική Βιολογία και Βιοπληροφορική",s:"Βιοπληροφορική",r:"Βιοπληροφορικός",c:"#7c4dd6"},
+ {k:"F",n:"Θεωρητική Πληροφορική και Υπολογιστικά Μαθηματικά",s:"Θεωρία",r:"Ερευνητής Αλγορίθμων και Υπολογιστικών Μαθηματικών",c:"#c9a227"}
+];
+const S={
+5:{"Θεωρία Υπολογισμού":"AF","Στοιχεία Θεωρίας Πληροφορίας & Κωδίκων":"ADF","Τεχνολογίες Εφαρμογών Διαδικτύου":"AD","Αναγνώριση Προτύπων":"BCE","Ανάλυση Πινάκων":"BF","Αριθμητική Ανάλυση":"BEF","Ανατομία και Φυσιολογία":"CE","Ψηφιακή Επεξεργασία Βιοσημάτων":"C","Μικροεπεξεργαστές":"D"},
+6:{"Αλγόριθμοι και Πολυπλοκότητα":"ABEF","Ανάλυση και Σχεδίαση Συστημάτων":"A","Προγραμματισμός Εφαρμογών Διάχυτου Υπολογισμού":"AD","Εφαρμοσμένα Μαθηματικά":"BF","Τεχνητή Νοημοσύνη":"BCE","Ειδικά Θέματα Ανατομίας και Φυσιολογίας":"CE","Ενσωματωμένα Συστήματα":"CD","Μοντελοποίηση και Ανάλυση Δυναμικών Συστημάτων":"CF","Τεχνολογία Ιατρικού Εξοπλισμού":"D","Ψηφιακές Επικοινωνίες":"D","Βιοπληροφορική ΙΙ":"E","Γραφική Υπολογιστών":"F"},
+7:{"Αλληλεπίδραση Ανθρώπου Υπολογιστή":"AC","Εξόρυξη και Ανάλυση Δεδομένων Μεγάλου Όγκου":"ABE","Κρυπτογραφία":"ABDF","Πληροφοριακά Συστήματα Υγείας":"A","Συστήματα Στήριξης Ιατρικών Αποφάσεων":"ABC","Προηγμένα Θέματα Τεχνολογίας Λογισμικού":"A","Προγραμματισμός Παράλληλων Συστημάτων":"AD","Στατιστικός Έλεγχος Ποιότητας και Αξιοπιστία Συστημάτων":"BF","Υπολογιστική Όραση":"BC","Συστήματα Ιατρικής Απεικόνισης":"C","Συστήματα Αυτόματου Ελέγχου και Εφαρμογές στη Βιοϊατρική":"C","Δίκτυα Αισθητήρων και Διαδίκτυο Πραγμάτων":"CD","Τηλεϋγεία και Τηλεϊατρική":"D","Δίκτυα Επικοινωνιών":"D","Βιολογία Συστημάτων":"E","Γενετική Επιδημιολογία":"E","Ειδικά Θέματα Βιοπληροφορικής":"E","Λειτουργική Γονιδιωματική":"E","Θεωρία Γραφημάτων":"F","Μορφοκλασματική και Υπολογιστική Γεωμετρία":"F"},
+8:{"Ασφάλεια Συστημάτων Υπολογιστών":"AD","Διασυνδεδεμένα Δεδομένα και Συστήματα Υπολογιστών":"ABD","Κατανεμημένα Συστήματα":"ADF","Οικονομική της Υγείας":"A","Οργάνωση και Διοίκηση Συστημάτων Υγείας":"A","Ειδικά Θέματα Ηλεκτρονικής Υγείας και Οικονομικά Δομών Υγείας":"A","Βιοηθική και Μεθοδολογία της Έρευνας":"BE","Ειδικά Θέματα Βιοστατιστικής":"BEF","Βαθιά Μάθηση":"BCE","Μέθοδοι Προσομοίωσης":"BCF","Ρομποτικά Συστήματα":"C","Ειδικά Θέματα Επεξεργασίας και Ανάλυσης Σημάτων και Εικόνων":"C","Ασύρματα Επικοινωνιακά Συστήματα":"D","Ολοκληρωμένα Συστήματα":"D","Ειδικά Θέματα Μοριακής Βιολογίας και Γονιδιωματικής":"E","Υπολογιστική Βιολογία":"E","Αλγοριθμική Επιχειρησιακή Έρευνα":"F","Θεωρία Γλωσσών Προγραμματισμού":"F"}
+};
+const total={},sel=new Set(),idx={};
+D.forEach((d,i)=>{total[d.k]=0;idx[d.k]=i});
+Object.values(S).forEach(o=>Object.values(o).forEach(s=>[...s].forEach(k=>total[k]++)));
+
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const svg=$("svg");
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+
+// list
+const list=$("list");
+Object.entries(S).forEach(([sem,cs])=>{
+  const box=document.createElement("div");box.className="sem";
+  box.innerHTML=`<h2>${sem}ο εξάμηνο</h2>`;
+  Object.entries(cs).forEach(([name,dirs])=>{
+    const l=document.createElement("label");l.className="c";l.dataset.k=dirs;
+    l.innerHTML=`<input type="checkbox"><span class="n">${name}</span><span class="dots">${[...dirs].map(k=>`<i style="background:${D[idx[k]].c}" title="${D[idx[k]].s}"></i>`).join("")}</span>`;
+    l.querySelector("input").onchange=e=>{e.target.checked?sel.add(name):sel.delete(name);update()};
+    l.dataset.name=name;box.appendChild(l);
+  });
+  list.appendChild(box);
+});
+$("legend").innerHTML=D.map(d=>`<button type="button"><i style="background:${d.c}"></i>${d.s}</button>`).join("");
+const legendButtons=[...$("legend").children];
+legendButtons.forEach((b,i)=>b.onclick=()=>pick(i));
+
+// counts
+const count={};
+function recount(){
+  D.forEach(d=>count[d.k]=0);
+  Object.values(S).forEach(o=>Object.entries(o).forEach(([n,s])=>{if(sel.has(n))[...s].forEach(k=>count[k]++)}));
+}
+// animation state
+const cur=D.map(()=>0), tgt=D.map(()=>0);
+let rot=0,rotT=0,vel=0,drag=false,focus=-1,lastA=0,cenCol=[150,150,150],cenT=[150,150,150];
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const R0=88,GAP=2.2;
+function pol(r,a){a*=Math.PI/180;return[r*Math.cos(a),r*Math.sin(a)]}
+function arc(r1,r2,a1,a2){
+  const [x1,y1]=pol(r2,a1),[x2,y2]=pol(r2,a2),[x3,y3]=pol(r1,a2),[x4,y4]=pol(r1,a1);
+  return `M${x1} ${y1}A${r2} ${r2} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
+}
+const tracks=[],petals=[],labels=[];
+D.forEach((d,i)=>{
+  tracks.push(el("path",{fill:"var(--track)"}));
+  const p=el("path",{fill:d.c,style:"cursor:pointer",tabindex:0,role:"button","aria-label":d.n});
+  p.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(i)}};
+  petals.push(p);
+});
+const center=el("circle",{r:R0-8,fill:"#999"});
+const ct1=el("text",{"text-anchor":"middle","font-size":"13","font-weight":"700",y:-33,fill:"#fff"});
+const ct2=el("text",{"text-anchor":"middle","font-size":"29","font-weight":"800",y:0});
+const ct3=el("text",{"text-anchor":"middle","font-size":"10.5",y:34});
+[ct1,ct2,ct3].forEach(t=>t.style.fill="#fff");
+D.forEach((d,i)=>labels.push(el("text",{"text-anchor":"middle","font-size":"11","font-weight":"600"})));
+D.forEach((d,i)=>[tracks[i],petals[i],labels[i]].forEach(node=>node.setAttribute("data-field",i)));
+const measure=document.createElement("canvas").getContext("2d");
+measure.font="500 10.5px "+getComputedStyle(svg).fontFamily;
+function showRole(role){
+  ct3.textContent="";
+  const lines=[];
+  for(const word of role.split(" ")){
+    const last=lines.length-1, next=lines[last]+" "+word;
+    if(last>=0 && measure.measureText(next).width<=117)lines[last]=next;
+    else lines.push(word);
+  }
+  lines.forEach((line,j)=>{
+    const y=18+j*12, span=el("tspan",{x:0,y,"font-weight":500},ct3);
+    span.textContent=line;
+    const max=2*Math.sqrt(74**2-y**2);
+    if(measure.measureText(line).width>max){
+      span.setAttribute("textLength",max);span.setAttribute("lengthAdjust","spacingAndGlyphs");
+    }
+  });
+}
+const mark=el("path",{d:"M-7 -246 L7 -246 L0 -234Z",fill:"var(--ink)"});
+
+function pick(i){vel=0;focus=i;rotT=rot+norm(-90-(rot+i*60+30));update()}
+function norm(a){return((a+180)%360+360)%360-180}
+
+function update(){
+  recount();
+  D.forEach((d,i)=>tgt[i]=total[d.k]?count[d.k]/total[d.k]:0);
+  let best=-1,bv=0;
+  D.forEach((d,i)=>{const v=tgt[i]+count[d.k]*0.001;if(count[d.k]>0&&v>bv){bv=v;best=i}});
+  const n=sel.size;
+  const current=focus>=0?focus:best;
+  D.forEach((d,i)=>{
+    const pct=Math.round(tgt[i]*100)+"%";
+    for(const node of [legendButtons[i],petals[i]]){
+      node.setAttribute("aria-pressed",focus===i);
+      node.setAttribute("aria-label",d.n+" · "+pct+" · "+d.r);
+    }
+  });
+  if(current<0){cenT=[150,150,150];ct1.setAttribute("y",4);ct1.textContent="Ξεκίνα να επιλέγεις";ct2.textContent="";ct3.textContent="";}
+  else{
+    const field=D[current];cenT=hex(field.c);
+    ct1.setAttribute("y",-33);ct1.textContent=field.s;
+    ct2.textContent=Math.round(tgt[current]*100)+"%";
+    showRole(field.r);
+  }
+  document.querySelectorAll(".c").forEach(l=>l.classList.toggle("hl",focus>=0&&l.dataset.k.includes(D[focus].k)));
+  // detail
+  const dt=$("detail");
+  const d=best>=0?D[best]:null;
+  let h="";
+  if(focus>=0){
+    const f=D[focus],mine=[];
+    Object.values(S).forEach(o=>Object.entries(o).forEach(([nm,s])=>{if(sel.has(nm)&&s.includes(f.k))mine.push(nm)}));
+    h+=`<b style="color:${f.c}">${f.n}</b><div style="font-size:13px;color:var(--mute)">${count[f.k]} από ${total[f.k]} μαθήματα (${ct2.textContent})<br>Ρόλος: ${f.r}</div>`;
+    if(mine.length)h+=`<ul>${mine.map(m=>`<li>${m}</li>`).join("")}</ul>`;
+  }else if(d){h=`<b style="color:${d.c}">${d.n}</b><div style="font-size:13px;color:var(--mute)">Ρόλος: ${d.r}</div>`}
+  else h=`<div style="color:var(--mute);font-size:14px">Διάλεξε μαθήματα από τη λίστα και ο κύκλος θα γεμίσει.</div>`;
+  dt.innerHTML=h;
+  start();
+}
+let raf=0;
+function start(){if(!raf)raf=requestAnimationFrame(frame)}
+function frame(){
+  raf=0;let busy=false;
+  for(let i=0;i<6;i++){const dv=tgt[i]-cur[i];cur[i]+=dv*.14;if(Math.abs(dv)>.002)busy=true;else cur[i]=tgt[i]}
+  for(let j=0;j<3;j++){const dv=cenT[j]-cenCol[j];cenCol[j]+=dv*.15;if(Math.abs(dv)>1)busy=true}
+  if(drag){busy=true}
+  else if(Math.abs(vel)>.05){rot+=vel;rotT=rot;vel*=.94;busy=true}
+  else{const dv=rotT-rot;rot+=dv*.12;if(Math.abs(dv)>.1)busy=true;else rot=rotT}
+  draw();if(busy)start();
+}
+function draw(){
+  D.forEach((d,i)=>{
+    const a1=rot+i*60+GAP,a2=rot+(i+1)*60-GAP,rmax=R0+150,r=R0+14+cur[i]*(rmax-R0-14);
+    tracks[i].setAttribute("d",arc(R0,rmax,a1,a2));
+    tracks[i].setAttribute("opacity",focus===i?.9:.55);
+    petals[i].setAttribute("d",arc(R0,Math.max(r,R0+2),a1,a2));
+    petals[i].setAttribute("opacity",focus<0||focus===i?1:.55);
+    const a=rot+i*60+30;const [x,y]=pol(rmax+14,a);
+    labels[i].setAttribute("x",Math.max(-197,Math.min(197,x)));labels[i].setAttribute("y",Math.max(-219,Math.min(231,y+4)));
+    labels[i].textContent=d.s;
+    labels[i].setAttribute("opacity",focus<0||focus===i?1:.6);
+    labels[i].setAttribute("font-weight",focus===i?800:600);
+  });
+  center.setAttribute("fill",`rgb(${cenCol.map(Math.round)})`);
+}
+// drag rotation
+function ang(e){const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI}
+let moved=0;
+let pointer=null,pressed=-1;
+svg.addEventListener("pointerdown",e=>{
+  if(pointer!==null||e.button!==0)return;
+  pointer=e.pointerId;pressed=Number(e.target.dataset.field??-1);
+  drag=true;moved=0;lastA=ang(e);vel=0;svg.setPointerCapture(pointer);start();
+});
+svg.addEventListener("pointermove",e=>{
+  if(e.pointerId!==pointer)return;
+  const a=ang(e),d=norm(a-lastA);lastA=a;rot+=d;vel=d;moved+=Math.abs(d)
+});
+function release(e){
+  if(e.pointerId!==pointer)return;
+  pointer=null;drag=false;rotT=rot;
+  if(e.type!=="pointerup"||moved<=4)vel=0;
+  if(e.type==="pointerup"&&moved<=4&&pressed>=0)pick(pressed);
+  start();
+}
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>svg.addEventListener(type,release));
+svg.addEventListener("click",e=>{
+  if(e.detail===0&&e.target.dataset.field!==undefined)pick(Number(e.target.dataset.field));
+});
+
+$("clear").onclick=()=>{sel.clear();document.querySelectorAll(".c input").forEach(i=>i.checked=false);focus=-1;update()};
+$("demo").onclick=()=>{
+  sel.clear();focus=-1;
+  ["Αναγνώριση Προτύπων","Τεχνητή Νοημοσύνη","Βαθιά Μάθηση","Υπολογιστική Όραση","Εξόρυξη και Ανάλυση Δεδομένων Μεγάλου Όγκου","Αριθμητική Ανάλυση"].forEach(n=>sel.add(n));
+  document.querySelectorAll(".c").forEach(l=>l.querySelector("input").checked=sel.has(l.dataset.name));
+  update();
+};
+update();
+</script>
+</body>
+</html>
