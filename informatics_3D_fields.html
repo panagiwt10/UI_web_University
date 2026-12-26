@@ -1133,7 +1133,17 @@
       font-size: 12px;
       color: var(--mute)
     }
+    #career .reflection {
+      margin-top: 18px;
+      border-top: 1px solid var(--line)
+    }
+    #career .reflection li + li { margin-top: 4px }
+    #career .example, #career .reflection { break-inside: avoid }
     @media print {
+      #career[open] { inset: auto; margin: 0; height: auto }
+      #career article { padding: 12px; font-size: 12px }
+      #career h3 { margin-top: 10px }
+      #career .reflection { margin-top: 10px }
       body:has(#career[open]) {
         overflow: visible;
         background: white;
@@ -1264,9 +1274,15 @@
       </div>
       <h3 data-i="jobs"></h3>
       <ul id="roles"></ul>
-      <p class="example">
-        <strong data-i="project"></strong> <span id="practice"></span>
-      </p>
+      <section class="example" aria-labelledby="thinkTitle">
+        <h3 id="thinkTitle"></h3>
+        <p id="thinkScenario"></p>
+      </section>
+      <section class="reflection" aria-labelledby="pathTitle">
+        <h3 id="pathTitle" data-i="pathTitle"></h3>
+        <p data-i="pathIntro"></p>
+        <ul id="pathQuestions"></ul>
+      </section>
     </article>
     <footer>
       <button class="btn" id="print" data-i="print"></button>
@@ -1348,6 +1364,129 @@
         c: "#BC9027"
       }
     ];
+
+    const careerInsights = {
+      "A": {
+        "en": {
+          "profession": "Software Engineer",
+          "scenario": "A hospital needs to manage thousands of patient appointments every day. How would you prevent scheduling conflicts, protect sensitive information and ensure the system remains reliable?",
+          "questions": [
+            "Breaking complex problems into smaller, manageable parts?",
+            "Building solutions that people can use in their everyday lives?",
+            "Understanding how different parts of a system work together?"
+          ]
+        },
+        "el": {
+          "profession": "Μηχανικός Λογισμικού",
+          "scenario": "Ένα νοσοκομείο διαχειρίζεται χιλιάδες ραντεβού καθημερινά. Πώς θα απέτρεπες τις διπλές κρατήσεις, θα προστάτευες τα προσωπικά δεδομένα και θα διατηρούσες το σύστημα αξιόπιστο;",
+          "questions": [
+            "Χωρίζεις ένα σύνθετο πρόβλημα σε μικρότερα μέρη;",
+            "Φτιάχνεις λύσεις που χρησιμοποιούν οι άνθρωποι στην καθημερινότητά τους;",
+            "Ανακαλύπτεις πώς συνεργάζονται τα μέρη ενός συστήματος;"
+          ]
+        }
+      },
+      "B": {
+        "en": {
+          "profession": "Data Scientist",
+          "scenario": "A hospital wants to understand why some patients return shortly after discharge. What information would you examine and how would you check whether your predictions are reliable and fair?",
+          "questions": [
+            "Discovering hidden patterns and relationships in information?",
+            "Using mathematics and evidence to answer questions?",
+            "Experimenting with different approaches to improve predictions?"
+          ]
+        },
+        "el": {
+          "profession": "Επιστήμονας Δεδομένων",
+          "scenario": "Ένα νοσοκομείο θέλει να καταλάβει γιατί ορισμένοι ασθενείς επιστρέφουν λίγο μετά το εξιτήριο. Ποια δεδομένα θα εξέταζες; Πώς θα έλεγχνες αν οι προβλέψεις σου είναι αξιόπιστες και δίκαιες για διαφορετικές ομάδες ασθενών;",
+          "questions": [
+            "Ανακαλύπτεις μοτίβα και σχέσεις στα δεδομένα;",
+            "Χρησιμοποιείς μαθηματικά και στοιχεία για να απαντάς σε ερωτήματα;",
+            "Δοκιμάζεις διαφορετικές προσεγγίσεις για να βελτιώσεις τις προβλέψεις σου;"
+          ]
+        }
+      },
+      "C": {
+        "en": {
+          "profession": "Robotics Engineer",
+          "scenario": "Imagine a robot designed to transport medical supplies inside a hospital. How would it navigate crowded corridors, recognize obstacles and respond safely to unexpected situations?",
+          "questions": [
+            "Seeing your code interact with the physical world?",
+            "Exploring how machines perceive their surroundings?",
+            "Combining electronics, mathematics and programming?"
+          ]
+        },
+        "el": {
+          "profession": "Μηχανικός Ρομποτικής",
+          "scenario": "Ένα ρομπότ μεταφέρει ιατρικό υλικό μέσα σε ένα νοσοκομείο. Πώς θα κινείται σε πολυσύχναστους διαδρόμους, θα αναγνωρίζει εμπόδια και θα αντιδρά με ασφάλεια σε απρόοπτα;",
+          "questions": [
+            "Βλέπεις τον κώδικά σου να επηρεάζει τον φυσικό κόσμο;",
+            "Εξερευνάς πώς αντιλαμβάνονται οι μηχανές το περιβάλλον τους;",
+            "Συνδυάζεις ηλεκτρονική, μαθηματικά και προγραμματισμό;"
+          ]
+        }
+      },
+      "D": {
+        "en": {
+          "profession": "Network Engineer",
+          "scenario": "Several hospitals need to exchange medical information in real time. How would you ensure secure communication, minimize delays and maintain connectivity if part of the network fails?",
+          "questions": [
+            "Understanding how information travels between devices?",
+            "Investigating why complex systems experience failures?",
+            "Designing reliable communication infrastructure?"
+          ]
+        },
+        "el": {
+          "profession": "Μηχανικός Δικτύων",
+          "scenario": "Νοσοκομεία ανταλλάσσουν ιατρικές πληροφορίες σε πραγματικό χρόνο. Πώς θα εξασφάλιζες ασφαλή επικοινωνία με ελάχιστη καθυστέρηση; Τι θα γινόταν αν ένα τμήμα του δικτύου σταματούσε να λειτουργεί;",
+          "questions": [
+            "Εξερευνάς πώς ταξιδεύει η πληροφορία μεταξύ συσκευών;",
+            "Αναζητάς τις αιτίες βλαβών σε σύνθετα συστήματα;",
+            "Σχεδιάζεις αξιόπιστες υποδομές επικοινωνίας;"
+          ]
+        }
+      },
+      "E": {
+        "en": {
+          "profession": "Bioinformatician",
+          "scenario": "Researchers have collected large amounts of genetic data from different populations. How would you distinguish meaningful patterns from random variation and communicate your findings to biologists?",
+          "questions": [
+            "Exploring how biological systems work?",
+            "Using computational methods to answer scientific questions?",
+            "Connecting computer science, biology and medicine?"
+          ]
+        },
+        "el": {
+          "profession": "Βιοπληροφορικός",
+          "scenario": "Ερευνητές συγκέντρωσαν γενετικά δεδομένα από διαφορετικούς πληθυσμούς. Πώς θα ξεχώριζες τα ουσιαστικά μοτίβα από τις τυχαίες διακυμάνσεις και πώς θα εξηγούσες τα ευρήματά σου σε βιολόγους;",
+          "questions": [
+            "Εξερευνάς πώς λειτουργούν τα βιολογικά συστήματα;",
+            "Χρησιμοποιείς υπολογιστικές μεθόδους για να απαντάς σε επιστημονικά ερωτήματα;",
+            "Συνδυάζεις την πληροφορική με τη βιολογία και την ιατρική;"
+          ]
+        }
+      },
+      "F": {
+        "en": {
+          "profession": "Computer Scientist",
+          "scenario": "A hospital needs to allocate limited rooms, staff and equipment while minimizing patient waiting times. How would you represent this problem mathematically and determine how efficiently it can be solved?",
+          "questions": [
+            "Solving mathematical puzzles and abstract problems?",
+            "Understanding why an algorithm works?",
+            "Finding more efficient ways to solve difficult problems?"
+          ]
+        },
+        "el": {
+          "profession": "Επιστήμονας Πληροφορικής",
+          "scenario": "Ένα νοσοκομείο θέλει να μειώσει τον χρόνο αναμονής με περιορισμένες αίθουσες, προσωπικό και εξοπλισμό. Πώς θα περιέγραφες το πρόβλημα μαθηματικά και πώς θα αξιολογούσες την αποδοτικότητα μιας λύσης;",
+          "questions": [
+            "Λύνεις μαθηματικούς γρίφους και αφηρημένα προβλήματα;",
+            "Εξετάζεις γιατί λειτουργεί ένας αλγόριθμος;",
+            "Βρίσκεις πιο αποδοτικούς τρόπους επίλυσης δύσκολων προβλημάτων;"
+          ]
+        }
+      }
+    };
 
     const S = {
       5: {
@@ -1538,7 +1677,9 @@
         hard: "Τεχνικές δεξιότητες",
         soft: "Προσωπικές και κοινωνικές δεξιότητες",
         jobs: "Ενδεικτικά επαγγέλματα",
-        project: "Ιδέα για εργασία.",
+        thinkLike: "Σκέψου σαν",
+        pathTitle: "Σου ταιριάζει αυτή η κατεύθυνση;",
+        pathIntro: "Σου αρέσει να",
         print: "Εκτύπωση / Αποθήκευση PDF",
         meaning: "Η κάλυψη αφορά τα μαθήματα που διάλεξες. Δεν αποτελεί αξιολόγηση επαγγελματικής ετοιμότητας.",
         progress: (k, n, p) => p + "% κάλυψη · " + k + " από " + n + " μαθήματα · απομένουν " + (n - k),
@@ -1580,7 +1721,9 @@
         hard: "Hard skills",
         soft: "Soft skills",
         jobs: "Example careers",
-        project: "Try a project.",
+        thinkLike: "Think Like a",
+        pathTitle: "Is This Path for You?",
+        pathIntro: "Do you enjoy",
         print: "Print / Save as PDF",
         meaning: "Coverage reflects the courses you selected. It does not measure career readiness.",
         progress: (k, n, p) => p + "% coverage · " + k + " of " + n + " courses selected · " + (n - k) + " remaining",
@@ -1606,6 +1749,7 @@
 
     let lang = document.documentElement.lang;
     const t = k => T[lang][k];
+    const getInsight = key => careerInsights[key]?.[lang];
     const F = (d, key) => lang === "en" ? d.en[key] : d[key]; // field text
     const CN = name => lang === "en" ? (COURSE_EN[name] || name) : name; // course name
 
@@ -1875,16 +2019,14 @@
         en: [
           "You turn user needs into reliable applications, from appointment booking to health information systems.",
           "Java or Python|SQL and database design|API development|Git and automated testing",
-          "Clarifying user needs|Giving code review feedback|Planning work with a team",
-          "Software Engineer|Systems Analyst|Health Informatics Developer",
-          "Build an appointment scheduler that detects conflicting bookings and test it with fictional data."
+          "Analytical Thinking|Clarifying user needs|Giving code review feedback|Adaptability|Teamwork & Communication",
+          "Software Engineer|Systems Analyst|Health Informatics Developer"
         ],
         el: [
           "Μετατρέπεις τις ανάγκες των χρηστών σε αξιόπιστες εφαρμογές, από την κράτηση ραντεβού μέχρι τη διαχείριση πληροφοριών υγείας.",
           "Java ή Python|SQL και σχεδιασμός βάσεων δεδομένων|Ανάπτυξη API|Git και αυτοματοποιημένες δοκιμές",
-          "Διερεύνηση αναγκών χρηστών|Εποικοδομητική κριτική κώδικα|Ομαδικός προγραμματισμός εργασιών",
-          "Μηχανικός λογισμικού|Αναλυτής συστημάτων|Προγραμματιστής εφαρμογών υγείας",
-          "Φτιάξε ένα σύστημα ραντεβού που εντοπίζει διπλές κρατήσεις και δοκίμασέ το με φανταστικά δεδομένα."
+          "Αναλυτική Σκέψη | Διευκρίνιση των αναγκών των χρηστών | Παροχή σχολίων για την αναθεώρηση κώδικα | Προσαρμοστικότητα | Ομαδική Εργασία & Επικοινωνία",
+          "Μηχανικός λογισμικού|Αναλυτής συστημάτων|Προγραμματιστής εφαρμογών υγείας"
         ]
       },
       B: {
@@ -1892,15 +2034,13 @@
           "You use data to answer questions, build predictive models and check how reliably they work on new examples.",
           "Python and SQL|Probability and statistics|Machine learning and validation|Data visualization",
           "Questioning assumptions|Explaining uncertainty|Presenting findings to non-specialists",
-          "Data Analyst|Data Scientist|Machine Learning Engineer",
-          "Forecast bike rentals from weather data. Compare your model with a simple weekly average."
+          "Data Analyst|Data Scientist|Machine Learning Engineer"
         ],
         el: [
           "Αναλύεις δεδομένα, φτιάχνεις μοντέλα πρόβλεψης και ελέγχεις πόσο αξιόπιστα λειτουργούν σε νέα παραδείγματα.",
           "Python και SQL|Πιθανότητες και στατιστική|Μηχανική μάθηση και αξιολόγηση μοντέλων|Οπτικοποίηση δεδομένων",
           "Κριτικός έλεγχος παραδοχών|Εξήγηση της αβεβαιότητας|Παρουσίαση αποτελεσμάτων σε μη ειδικούς",
-          "Αναλυτής δεδομένων|Επιστήμονας δεδομένων|Μηχανικός μηχανικής μάθησης",
-          "Πρόβλεψε τις ενοικιάσεις ποδηλάτων με βάση τον καιρό. Σύγκρινε το μοντέλο σου με έναν απλό εβδομαδιαίο μέσο όρο."
+          "Αναλυτής δεδομένων|Επιστήμονας δεδομένων|Μηχανικός μηχανικής μάθησης"
         ]
       },
       C: {
@@ -1908,15 +2048,13 @@
           "You connect sensors, software and control systems so machines can interpret their surroundings and respond.",
           "C++ and Python|Microcontrollers and sensors|Feedback control|Robot simulation with ROS 2",
           "Patient troubleshooting|Coordinating across disciplines|Attention to safety",
-          "Robotics Engineer|Embedded Systems Engineer|Automation Engineer",
-          "Simulate a mobile robot and compare how smoothly two controllers follow the same route."
+          "Robotics Engineer|Embedded Systems Engineer|Automation Engineer"
         ],
         el: [
           "Συνδυάζεις αισθητήρες, λογισμικό και συστήματα ελέγχου ώστε οι μηχανές να αντιλαμβάνονται το περιβάλλον τους και να αντιδρούν.",
           "C++ και Python|Μικροελεγκτές και αισθητήρες|Έλεγχος με ανάδραση|Προσομοίωση ρομπότ με ROS 2",
           "Υπομονή στην επίλυση προβλημάτων|Διεπιστημονική συνεργασία|Προσοχή στην ασφάλεια",
-          "Μηχανικός ρομποτικής|Μηχανικός ενσωματωμένων συστημάτων|Μηχανικός αυτοματισμών",
-          "Προσομοίωσε ένα κινητό ρομπότ και σύγκρινε πόσο ομαλά ακολουθεί την ίδια διαδρομή με δύο διαφορετικούς ελεγκτές."
+          "Μηχανικός ρομποτικής|Μηχανικός ενσωματωμένων συστημάτων|Μηχανικός αυτοματισμών"
         ]
       },
       D: {
@@ -1924,15 +2062,13 @@
           "You design and maintain the connections that let devices exchange data reliably, even when traffic increases.",
           "TCP/IP and routing|Linux administration|Wireless networking|Performance monitoring",
           "Prioritizing incidents|Clear status updates|Coordinating under pressure",
-          "Network Engineer|Telecommunications Engineer|Network Operations Analyst",
-          "Model a campus network in a simulator and chart how latency changes during peak hours."
+          "Network Engineer|Telecommunications Engineer|Network Operations Analyst"
         ],
         el: [
           "Σχεδιάζεις και συντηρείς δίκτυα που επιτρέπουν την αξιόπιστη ανταλλαγή δεδομένων μεταξύ συσκευών, ακόμη και όταν αυξάνεται η κίνηση.",
           "TCP/IP και δρομολόγηση|Διαχείριση Linux|Ασύρματα δίκτυα|Παρακολούθηση επιδόσεων",
           "Ιεράρχηση περιστατικών|Σαφής ενημέρωση της ομάδας|Συντονισμός υπό πίεση",
-          "Μηχανικός δικτύων|Μηχανικός τηλεπικοινωνιών|Αναλυτής λειτουργίας δικτύων",
-          "Προσομοίωσε το δίκτυο μιας πανεπιστημιούπολης και παρουσίασε πώς αλλάζει η καθυστέρηση τις ώρες αιχμής."
+          "Μηχανικός δικτύων|Μηχανικός τηλεπικοινωνιών|Αναλυτής λειτουργίας δικτύων"
         ]
       },
       E: {
@@ -1940,15 +2076,13 @@
           "You combine computing, statistics and biology to interpret biological datasets and communicate results to researchers.",
           "Python or R|Biostatistics|Biological databases|Reproducible data analysis",
           "Working with biologists|Careful interpretation of evidence|Clear scientific writing",
-          "Bioinformatician|Computational Biologist|Biomedical Data Analyst",
-          "Create an interactive chart of plant diversity across regions and explain gaps in the observations."
+          "Bioinformatician|Computational Biologist|Biomedical Data Analyst"
         ],
         el: [
           "Συνδυάζεις πληροφορική, στατιστική και βιολογία για να ερμηνεύεις βιολογικά δεδομένα και να παρουσιάζεις τα ευρήματα σε ερευνητές.",
           "Python ή R|Βιοστατιστική|Βιολογικές βάσεις δεδομένων|Αναπαραγώγιμη ανάλυση δεδομένων",
           "Συνεργασία με βιολόγους|Προσεκτική ερμηνεία ευρημάτων|Σαφής επιστημονική γραφή",
-          "Βιοπληροφορικός|Υπολογιστικός βιολόγος|Αναλυτής βιοϊατρικών δεδομένων",
-          "Δημιούργησε διαδραστικό γράφημα της ποικιλίας φυτών ανά περιοχή και εξήγησε τα κενά στις παρατηρήσεις."
+          "Βιοπληροφορικός|Υπολογιστικός βιολόγος|Αναλυτής βιοϊατρικών δεδομένων"
         ]
       },
       F: {
@@ -1956,15 +2090,13 @@
           "You turn problems into mathematical models, design algorithms and prove how much time or memory they need.",
           "Discrete mathematics|Algorithm design|Complexity analysis|Numerical optimization",
           "Abstract reasoning|Persistence with difficult problems|Explaining a proof step by step",
-          "Algorithms Researcher|Optimization Engineer|Operations Research Analyst",
-          "Compare two route-finding algorithms on the same map and explain when each one is faster."
+          "Algorithms Researcher|Optimization Engineer|Operations Research Analyst"
         ],
         el: [
           "Μετατρέπεις προβλήματα σε μαθηματικά μοντέλα, σχεδιάζεις αλγορίθμους και αποδεικνύεις πόσο χρόνο ή μνήμη χρειάζονται.",
           "Διακριτά μαθηματικά|Σχεδιασμός αλγορίθμων|Ανάλυση πολυπλοκότητας|Αριθμητική βελτιστοποίηση",
           "Αφαιρετική σκέψη|Επιμονή σε δύσκολα προβλήματα|Εξήγηση μιας απόδειξης βήμα προς βήμα",
-          "Ερευνητής αλγορίθμων|Μηχανικός βελτιστοποίησης|Αναλυτής επιχειρησιακής έρευνας",
-          "Σύγκρινε δύο αλγορίθμους εύρεσης διαδρομής στον ίδιο χάρτη και εξήγησε πότε είναι ταχύτερος ο καθένας."
+          "Ερευνητής αλγορίθμων|Μηχανικός βελτιστοποίησης|Αναλυτής επιχειρησιακής έρευνας"
         ]
       }
     };
@@ -1975,14 +2107,21 @@
       if (i < 0)
         return;
       const d = D[i], k = count[d.k], n = total[d.k], pct = Math.round(100 * k / n);
-      const [intro, technical, personal, roles, practice] = profiles[d.k][lang];
+      const [intro, technical, personal, roles] = profiles[d.k][lang];
       for (const el of [button, $("career")])
         el.style.setProperty("--field", d.c);
       $("activeTrack").textContent = F(d, "s") + " · " + pct + "%";
       $("careerName").textContent = F(d, "n");
       $("description").textContent = intro;
       $("coverage").textContent = t("progress")(k, n, pct);
-      $("practice").textContent = practice;
+      const insight = getInsight(d.k);
+      $("thinkTitle").textContent = t("thinkLike") + " " + insight.profession;
+      $("thinkScenario").textContent = insight.scenario;
+      $("pathQuestions").replaceChildren(...insight.questions.map(question => {
+        const li = document.createElement("li");
+        li.textContent = question;
+        return li;
+      }));
       for (const [id, items] of Object.entries({ technical, personal, roles })) {
         $(id).replaceChildren(...items.split("|").map(value => {
           const li = document.createElement("li");
